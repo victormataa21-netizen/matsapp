@@ -1,0 +1,31 @@
+-- MAtSapp Phase 8 – Security hardening (run when ready for production)
+-- WARNING: This tightens RLS. Test thoroughly after applying.
+-- For development you may keep open policies from earlier phases.
+
+-- Example: messages only visible to conversation members
+-- DROP POLICY IF EXISTS "Allow all messages" ON public.messages;
+-- CREATE POLICY "Members read messages" ON public.messages
+--   FOR SELECT USING (
+--     EXISTS (
+--       SELECT 1 FROM public.conversation_members cm
+--       WHERE cm.conversation_id = messages.conversation_id
+--     )
+--   );
+-- CREATE POLICY "Members insert messages" ON public.messages
+--   FOR INSERT WITH CHECK (
+--     EXISTS (
+--       SELECT 1 FROM public.conversation_members cm
+--       WHERE cm.conversation_id = messages.conversation_id
+--         AND cm.user_phone = messages.sender_id
+--     )
+--   );
+
+-- Prefer enabling real Supabase Auth + JWT claims before enforcing phone = auth.uid() style policies.
+-- Current app uses phone-as-identity without Supabase Auth JWT, so full RLS needs Auth migration first.
+
+-- Recommended production steps:
+-- 1. Migrate login to Supabase Auth (phone OTP or magic link)
+-- 2. Map auth.uid() to profiles
+-- 3. Replace open policies with member-scoped policies
+-- 4. Make storage buckets private + signed URLs
+-- 5. Enable CAPTCHA / rate limits on Edge Functions
